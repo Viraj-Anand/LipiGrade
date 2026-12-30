@@ -1,6 +1,6 @@
 import unittest
 
-from indicread.scripts import analyze_text, analyze_word, split_sentences, SUPPORTED_LANGUAGES
+from indicread.scripts import analyze_text, analyze_word, split_sentences, tokenize_words, SUPPORTED_LANGUAGES
 
 
 class TestScripts(unittest.TestCase):
@@ -83,6 +83,14 @@ class TestScripts(unittest.TestCase):
     def test_unsupported_language_raises(self):
         with self.assertRaises(ValueError):
             analyze_text("hello", language="xx")
+
+    def test_tokenize_strips_bullets_pipes_zwsp(self):
+        toks = tokenize_words("•रानी | *स्कूल* ·गई\u200b \u2022", SUPPORTED_LANGUAGES["hi"])
+        self.assertEqual(toks, ["रानी", "स्कूल", "गई"])
+
+    def test_tokenize_keeps_internal_zwj_zwnj(self):
+        toks = tokenize_words("•क\u200dष•", SUPPORTED_LANGUAGES["hi"])
+        self.assertEqual(toks, ["क\u200dष"])
 
 
 if __name__ == "__main__":
